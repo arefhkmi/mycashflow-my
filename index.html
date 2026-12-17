@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyCashFlow MY</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .stat { background: #f1f5f9; padding: 12px; border-radius: 12px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .surplus { background: #eef2ff; border: 1px solid #c7d2fe; grid-column: span 2; }
+    .surplus .stat-value { color: var(--primary); font-size: 1.35rem; }
+    label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; }
+    input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 1rem; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); margin: 4px 0 12px; }
+    .cat-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+    .note { font-size: 0.85rem; color: var(--muted); line-height: 1.4; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MyCashFlow MY</h1>
+
+    <div class="card">
+      <label for="income">Estimated monthly net income (RM)</label>
+      <input type="number" id="income" value="2451" min="0" step="10" />
+
+      <div class="summary">
+        <div class="stat surplus">
+          <div class="stat-label">Total surplus</div>
+          <div class="stat-value" id="surplusVal">RM844</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Monthly expenses</div>
+          <div class="stat-value" id="expensesVal">RM1,607</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Savings rate</div>
+          <div class="stat-value" id="ratioVal">34.4%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cat-title">Fixed Commitments</div>
+      <label><span>Motorcycle Loan (Chailease)</span><span id="moto_loan_lbl">RM214</span></label>
+      <input type="range" id="moto_loan" min="214" max="814" value="214" />
+    </div>
+
+    <div class="card">
+      <div class="cat-title">Food &amp; Lifestyle</div>
+      <label><span>Daily Food</span><span id="daily_food_lbl">RM500</span></label>
+      <input type="range" id="daily_food" min="300" max="600" value="500" />
+
+      <label><span>Dates with Partner</span><span id="dates_lbl">RM350</span></label>
+      <input type="range" id="dates" min="200" max="800" value="350" />
+
+      <label><span>Merchandise (Zus, Chagee, etc.)</span><span id="merch_lbl">RM200</span></label>
+      <input type="range" id="merch" min="0" max="200" value="200" />
+
+      <label><span>Hot Wheels</span><span id="hotwheels_lbl">RM203</span></label>
+      <input type="range" id="hotwheels" min="0" max="900" value="203" />
+    </div>
+
+    <div class="card">
+      <div class="cat-title">Weekend Car Commute</div>
+      <label><span>Parking &amp; Tolls</span><span id="parking_tolls_lbl">RM140</span></label>
+      <input type="range" id="parking_tolls" min="40" max="640" value="140" />
+
+      <label><span>Fuel</span><span id="fuel_lbl">RM200</span></label>
+      <input type="range" id="fuel" min="50" max="200" value="200" />
+    </div>
+
+    <div class="card">
+      <p class="note" id="footerNote">Out of your surplus, RM300 goes to ASB and the rest stays liquid in GXBank.</p>
+    </div>
+  </div>
+
+  <script>
+    const fields = ['moto_loan', 'daily_food', 'dates', 'merch', 'hotwheels', 'parking_tolls', 'fuel'];
+    const incomeInput = document.getElementById('income');
+
+    function update() {
+      const income = Number(incomeInput.value) || 0;
+      let total = 0;
+      fields.forEach(id => {
+        const val = Number(document.getElementById(id).value) || 0;
+        total += val;
+        document.getElementById(id + '_lbl').textContent = 'RM' + val.toLocaleString();
+      });
+      const surplus = income - total;
+      const ratio = income > 0 ? ((surplus / income) * 100).toFixed(1) : '0.0';
+      document.getElementById('expensesVal').textContent = 'RM' + total.toLocaleString();
+      const sEl = document.getElementById('surplusVal');
+      sEl.textContent = (surplus < 0 ? '-' : '') + 'RM' + Math.abs(surplus).toLocaleString();
+      sEl.style.color = surplus < 0 ? '#ef4444' : '#4f46e5';
+      document.getElementById('ratioVal').textContent = ratio + '%';
+    }
+
+    incomeInput.addEventListener('input', update);
+    fields.forEach(id => document.getElementById(id).addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
