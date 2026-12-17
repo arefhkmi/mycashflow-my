@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MyCashFlow MY</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -13,113 +13,370 @@
       --bg: #f8fafc;
       --card: #ffffff;
       --primary: #4f46e5;
+      --primary-light: #eef2ff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --green: #10b981;
-      --red: #ef4444;
+      --c1: #4f46e5;
+      --c2: #06b6d4;
+      --c3: #f59e0b;
+      --c4: #10b981;
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 90px; }
     .container { max-width: 480px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .stat { background: #f1f5f9; padding: 12px; border-radius: 12px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-    .surplus { background: #eef2ff; border: 1px solid #c7d2fe; grid-column: span 2; }
-    .surplus .stat-value { color: var(--primary); font-size: 1.35rem; }
-    label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; }
-    input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 1rem; font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--primary); margin: 4px 0 12px; }
-    .cat-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
-    .note { font-size: 0.85rem; color: var(--muted); line-height: 1.4; margin: 0; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 1.35rem; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+    .badge { font-size: 0.72rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 4px 10px; border-radius: 999px; }
+
+    .page { display: none; animation: fade .18s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .hero { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border: none; }
+    .hero .label { font-size: 0.8rem; opacity: 0.85; }
+    .hero .value { font-size: 2rem; font-weight: 800; margin: 2px 0 12px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hero-sub { background: rgba(255,255,255,0.16); padding: 10px 12px; border-radius: 12px; }
+    .hero-sub .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    .input-row { display: flex; align-items: center; gap: 8px; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 0.95rem; font-weight: 600; background: #f8fafc; color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); margin: 4px 0 0; }
+
+    .field-item { margin-bottom: 14px; }
+    .field-item:last-child { margin-bottom: 0; }
+    .field-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .field-name { font-size: 0.9rem; font-weight: 600; flex: 1; }
+    .field-num { width: 92px !important; text-align: right; padding: 5px 8px !important; font-size: 0.88rem !important; }
+    .del-btn { background: none; border: none; color: #94a3b8; font-size: 1.1rem; padding: 2px 6px; cursor: pointer; }
+    .del-btn:hover { color: var(--danger); }
+
+    .btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-light); color: var(--primary); margin-top: 8px; }
+    .btn-danger { background: #fee2e2; color: var(--danger); margin-top: 8px; }
+
+    /* Bar chart */
+    .bar-wrap { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin: 8px 0 14px; }
+    .bar-seg { height: 100%; transition: width .25s ease; }
+    .legend-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    .legend-item:last-child { border-bottom: none; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+    /* Bottom nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 20;
+    }
+    nav button {
+      background: none; border: none; flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    nav button.active { color: var(--primary); }
+    nav span.ico { font-size: 1.25rem; line-height: 1; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>MyCashFlow MY</h1>
+    <header>
+      <h1>MyCashFlow MY</h1>
+      <span class="badge" id="saveStatus">Saved</span>
+    </header>
 
-    <div class="card">
-      <label for="income">Estimated monthly net income (RM)</label>
-      <input type="number" id="income" value="2451" min="0" step="10" />
-
-      <div class="summary">
-        <div class="stat surplus">
-          <div class="stat-label">Total surplus</div>
-          <div class="stat-value" id="surplusVal">RM844</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Monthly expenses</div>
-          <div class="stat-value" id="expensesVal">RM1,607</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Savings rate</div>
-          <div class="stat-value" id="ratioVal">34.4%</div>
+    <!-- PAGE 1: DASHBOARD -->
+    <section id="page-home" class="page active">
+      <div class="card hero">
+        <div class="label">Total monthly surplus</div>
+        <div class="value" id="heroSurplus">RM0</div>
+        <div class="hero-grid">
+          <div class="hero-sub">
+            <div class="label">Expenses</div>
+            <div class="v" id="heroExpenses">RM0</div>
+          </div>
+          <div class="hero-sub">
+            <div class="label">Savings rate</div>
+            <div class="v" id="heroRate">0%</div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="cat-title">Fixed Commitments</div>
-      <label><span>Motorcycle Loan (Chailease)</span><span id="moto_loan_lbl">RM214</span></label>
-      <input type="range" id="moto_loan" min="214" max="814" value="214" />
-    </div>
+      <div class="card">
+        <div class="card-title">Monthly Net Income (RM)</div>
+        <input type="number" id="incomeInput" min="0" step="10" />
+      </div>
 
-    <div class="card">
-      <div class="cat-title">Food &amp; Lifestyle</div>
-      <label><span>Daily Food</span><span id="daily_food_lbl">RM500</span></label>
-      <input type="range" id="daily_food" min="300" max="600" value="500" />
+      <div class="card">
+        <div class="card-title">Expense Breakdown</div>
+        <div class="bar-wrap" id="barChart"></div>
+        <div id="legendList"></div>
+      </div>
 
-      <label><span>Dates with Partner</span><span id="dates_lbl">RM350</span></label>
-      <input type="range" id="dates" min="200" max="800" value="350" />
+      <div class="card">
+        <div class="card-title">Surplus Allocation (ASB &amp; GXBank)</div>
+        <div class="legend-item">
+          <span><span class="dot" style="background:var(--c4)"></span>ASB Savings</span>
+          <strong id="allocAsb">RM0</strong>
+        </div>
+        <div class="legend-item">
+          <span><span class="dot" style="background:var(--c2)"></span>Liquid Buffer (GXBank)</span>
+          <strong id="allocBuffer">RM0</strong>
+        </div>
+      </div>
+    </section>
 
-      <label><span>Merchandise (Zus, Chagee, etc.)</span><span id="merch_lbl">RM200</span></label>
-      <input type="range" id="merch" min="0" max="200" value="200" />
+    <!-- PAGE 2: ADJUST BUDGET -->
+    <section id="page-budget" class="page">
+      <div id="categoriesContainer"></div>
+    </section>
 
-      <label><span>Hot Wheels</span><span id="hotwheels_lbl">RM203</span></label>
-      <input type="range" id="hotwheels" min="0" max="900" value="203" />
-    </div>
+    <!-- PAGE 3: SETTINGS / ADD -->
+    <section id="page-settings" class="page">
+      <div class="card">
+        <div class="card-title">Add New Expense</div>
+        <div style="display:grid; gap:8px;">
+          <input type="text" id="newName" placeholder="e.g. Phone Bill" />
+          <select id="newCat">
+            <option value="fixed">Fixed Commitments</option>
+            <option value="food_lifestyle">Food &amp; Lifestyle</option>
+            <option value="transport">Weekend Car Commute</option>
+          </select>
+          <div class="input-row">
+            <input type="number" id="newVal" placeholder="Amount (RM)" min="0" />
+            <input type="number" id="newMax" placeholder="Slider Max" min="50" />
+          </div>
+          <button class="btn btn-primary" id="addFieldBtn">+ Add Expense</button>
+        </div>
+      </div>
 
-    <div class="card">
-      <div class="cat-title">Weekend Car Commute</div>
-      <label><span>Parking &amp; Tolls</span><span id="parking_tolls_lbl">RM140</span></label>
-      <input type="range" id="parking_tolls" min="40" max="640" value="140" />
+      <div class="card">
+        <div class="card-title">ASB Monthly Target (RM)</div>
+        <input type="number" id="asbTargetInput" min="0" step="10" />
+        <p style="font-size:0.8rem; color:var(--muted); margin:8px 0 0;">
+          Remaining surplus automatically goes into your liquid GXBank buffer.
+        </p>
+      </div>
 
-      <label><span>Fuel</span><span id="fuel_lbl">RM200</span></label>
-      <input type="range" id="fuel" min="50" max="200" value="200" />
-    </div>
-
-    <div class="card">
-      <p class="note" id="footerNote">Out of your surplus, RM300 goes to ASB and the rest stays liquid in GXBank.</p>
-    </div>
+      <div class="card">
+        <div class="card-title">Data Controls</div>
+        <button class="btn btn-danger" id="resetBtn">Reset to Default Plan</button>
+      </div>
+    </section>
   </div>
 
-  <script>
-    const fields = ['moto_loan', 'daily_food', 'dates', 'merch', 'hotwheels', 'parking_tolls', 'fuel'];
-    const incomeInput = document.getElementById('income');
+  <!-- Bottom Navigation -->
+  <nav>
+    <button class="active" data-tab="home"><span class="ico">📊</span>Overview</button>
+    <button data-tab="budget"><span class="ico">🎚️</span>Adjust</button>
+    <button data-tab="settings"><span class="ico">⚙️</span>Settings</button>
+  </nav>
 
-    function update() {
-      const income = Number(incomeInput.value) || 0;
-      let total = 0;
-      fields.forEach(id => {
-        const val = Number(document.getElementById(id).value) || 0;
-        total += val;
-        document.getElementById(id + '_lbl').textContent = 'RM' + val.toLocaleString();
-      });
-      const surplus = income - total;
-      const ratio = income > 0 ? ((surplus / income) * 100).toFixed(1) : '0.0';
-      document.getElementById('expensesVal').textContent = 'RM' + total.toLocaleString();
-      const sEl = document.getElementById('surplusVal');
-      sEl.textContent = (surplus < 0 ? '-' : '') + 'RM' + Math.abs(surplus).toLocaleString();
-      sEl.style.color = surplus < 0 ? '#ef4444' : '#4f46e5';
-      document.getElementById('ratioVal').textContent = ratio + '%';
+  <script>
+    const STORAGE_KEY = 'mycashflow_my_v2';
+    const DEFAULT_STATE = {
+      income: 2451,
+      asbTarget: 300,
+      categories: [
+        {
+          key: 'fixed', label: 'Fixed Commitments', color: '#4f46e5',
+          fields: [
+            { key: 'moto_loan', label: 'Motorcycle Loan (Chailease)', value: 214, min: 0, max: 814 }
+          ]
+        },
+        {
+          key: 'food_lifestyle', label: 'Food & Lifestyle', color: '#06b6d4',
+          fields: [
+            { key: 'daily_food', label: 'Daily Food', value: 500, min: 0, max: 800 },
+            { key: 'dates', label: 'Dates with Partner', value: 350, min: 0, max: 800 },
+            { key: 'merch', label: 'Merchandise (Zus, Chagee, etc.)', value: 200, min: 0, max: 400 },
+            { key: 'hotwheels', label: 'Hot Wheels', value: 203, min: 0, max: 900 }
+          ]
+        },
+        {
+          key: 'transport', label: 'Weekend Car Commute', color: '#f59e0b',
+          fields: [
+            { key: 'parking_tolls', label: 'Parking & Tolls', value: 140, min: 0, max: 640 },
+            { key: 'fuel', label: 'Fuel', value: 200, min: 0, max: 400 }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
     }
 
-    incomeInput.addEventListener('input', update);
-    fields.forEach(id => document.getElementById(id).addEventListener('input', update));
-    update();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const b = document.getElementById('saveStatus');
+      b.textContent = 'Saved';
+    }
+
+    function rm(n) {
+      return (n < 0 ? '-' : '') + 'RM' + Math.abs(Math.round(n)).toLocaleString();
+    }
+
+    function renderSummary() {
+      const catTotals = state.categories.map(c => ({
+        label: c.label,
+        color: c.color,
+        total: c.fields.reduce((s, f) => s + (Number(f.value) || 0), 0)
+      }));
+      const totalExp = catTotals.reduce((s, c) => s + c.total, 0);
+      const surplus = (Number(state.income) || 0) - totalExp;
+      const rate = state.income > 0 ? ((surplus / state.income) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('heroSurplus').textContent = rm(surplus);
+      document.getElementById('heroExpenses').textContent = rm(totalExp);
+      document.getElementById('heroRate').textContent = rate + '%';
+
+      const bar = document.getElementById('barChart');
+      const leg = document.getElementById('legendList');
+      bar.innerHTML = '';
+      leg.innerHTML = '';
+
+      catTotals.forEach(c => {
+        const pct = totalExp > 0 ? (c.total / totalExp) * 100 : 0;
+        bar.innerHTML += `<div class="bar-seg" style="width:${pct}%;background:${c.color}"></div>`;
+        leg.innerHTML += `
+          <div class="legend-item">
+            <span><span class="dot" style="background:${c.color}"></span>${c.label}</span>
+            <strong>${rm(c.total)} (${pct.toFixed(0)}%)</strong>
+          </div>`;
+      });
+
+      const asb = Math.min(Math.max(surplus, 0), Number(state.asbTarget) || 0);
+      const buffer = surplus - asb;
+      document.getElementById('allocAsb').textContent = rm(asb);
+      document.getElementById('allocBuffer').textContent = rm(buffer);
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('categoriesContainer');
+      wrap.innerHTML = '';
+      state.categories.forEach((cat, ci) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const catTotal = cat.fields.reduce((s, f) => s + (Number(f.value) || 0), 0);
+        card.innerHTML = `<div class="card-title"><span><span class="dot" style="background:${cat.color}"></span>${cat.label}</span><span>${rm(catTotal)}</span></div>`;
+
+        cat.fields.forEach((f, fi) => {
+          const item = document.createElement('div');
+          item.className = 'field-item';
+          item.innerHTML = `
+            <div class="field-top">
+              <span class="field-name">${f.label}</span>
+              <input class="field-num" type="number" value="${f.value}" min="0" />
+              <button class="del-btn" title="Remove">×</button>
+            </div>
+            <input type="range" min="${f.min}" max="${Math.max(f.max, f.value)}" value="${f.value}" />
+          `;
+          const numIn = item.querySelector('input[type="number"]');
+          const rngIn = item.querySelector('input[type="range"]');
+          const delBtn = item.querySelector('.del-btn');
+
+          const sync = (val) => {
+            const v = Math.max(0, Number(val) || 0);
+            state.categories[ci].fields[fi].value = v;
+            numIn.value = v;
+            if (v > Number(rngIn.max)) rngIn.max = v;
+            rngIn.value = v;
+            saveState();
+            renderSummary();
+            card.querySelector('.card-title span:last-child').textContent =
+              rm(state.categories[ci].fields.reduce((s, x) => s + (Number(x.value) || 0), 0));
+          };
+
+          rngIn.addEventListener('input', e => sync(e.target.value));
+          numIn.addEventListener('input', e => sync(e.target.value));
+          delBtn.addEventListener('click', () => {
+            state.categories[ci].fields.splice(fi, 1);
+            saveState();
+            renderCategories();
+            renderSummary();
+          });
+
+          card.appendChild(item);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // Bind income & ASB
+    const incEl = document.getElementById('incomeInput');
+    incEl.value = state.income;
+    incEl.addEventListener('input', e => {
+      state.income = Number(e.target.value) || 0;
+      saveState();
+      renderSummary();
+    });
+
+    const asbEl = document.getElementById('asbTargetInput');
+    asbEl.value = state.asbTarget;
+    asbEl.addEventListener('input', e => {
+      state.asbTarget = Number(e.target.value) || 0;
+      saveState();
+      renderSummary();
+    });
+
+    // Add new expense
+    document.getElementById('addFieldBtn').addEventListener('click', () => {
+      const name = document.getElementById('newName').value.trim();
+      const catKey = document.getElementById('newCat').value;
+      const val = Math.max(0, Number(document.getElementById('newVal').value) || 0);
+      const max = Math.max(val, Number(document.getElementById('newMax').value) || 500);
+      if (!name) return;
+      const cat = state.categories.find(c => c.key === catKey);
+      cat.fields.push({ key: 'custom_' + Date.now(), label: name, value: val, min: 0, max });
+      document.getElementById('newName').value = '';
+      document.getElementById('newVal').value = '';
+      document.getElementById('newMax').value = '';
+      saveState();
+      renderCategories();
+      renderSummary();
+      switchTab('budget');
+    });
+
+    // Reset
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Reset all numbers and categories back to default?')) {
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        incEl.value = state.income;
+        asbEl.value = state.asbTarget;
+        renderCategories();
+        renderSummary();
+      }
+    });
+
+    // Tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('nav button').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    renderCategories();
+    renderSummary();
   </script>
 </body>
 </html>
